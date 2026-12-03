@@ -1,11 +1,16 @@
 package br.com.guimri.aws_textract_springboot.service;
 
 import br.com.guimri.aws_textract_springboot.dto.OcrResponse;
+import br.com.guimri.aws_textract_springboot.validation.DocumentValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.textract.TextractClient;
-import software.amazon.awssdk.services.textract.model.*;
+import software.amazon.awssdk.services.textract.model.Block;
+import software.amazon.awssdk.services.textract.model.BlockType;
+import software.amazon.awssdk.services.textract.model.DetectDocumentTextRequest;
+import software.amazon.awssdk.services.textract.model.DetectDocumentTextResponse;
+import software.amazon.awssdk.services.textract.model.Document;
 
 import java.io.IOException;
 import java.util.List;
@@ -14,41 +19,28 @@ import java.util.List;
 public class TextractService {
 
     private final TextractClient textractClient;
+    private final DocumentValidator documentValidator;
 
-    public TextractService(TextractClient textractClient) {
+    public TextractService(TextractClient textractClient, DocumentValidator documentValidator) {
         this.textractClient = textractClient;
+        this.documentValidator = documentValidator;
     }
 
     public OcrResponse extractText(MultipartFile file) throws IOException {
+        byte[] content = file.getBytes();
+        documentValidator.validate(content);
 
-        byte[] imageBytes = file.getBytes();
-        SdkBytes sdkBytes = SdkBytes.fromByteArray(imageBytes);
-
-        Document document = Document.builder()
-                .bytes(sdkBytes)
+        DetectDocumentTextRequest request = DetectDocumentTextRequest.builder()
+                .document(Document.builder().bytes(SdkBytes.fromByteArray(content)).build())
                 .build();
 
-        DetectDocumentTextRequest request =
-                DetectDocumentTextRequest.builder()
-                        .document(document)
-                        .build();
+        DetectDocumentTextResponse response = textractClient.detectDocumentText(request);
 
-        DetectDocumentTextResponse response =
-                textractClient.detectDocumentText(request);
-
-        List<String> lines = response.blocks()
-                .stream()
+        List<String> lines = response.blocks().stream()
                 .filter(block -> block.blockType() == BlockType.LINE)
-                .map(block -> block.text())
+                .map(Block::text)
                 .toList();
 
-        String fulltext = String.join("\n", lines);
-
-        return new OcrResponse (
-                fulltext,
-                lines,
-                lines.size()
-        );
+        return new OcrResponse(String.join("\n", lines), lines, lines.size());
     }
-
 }
