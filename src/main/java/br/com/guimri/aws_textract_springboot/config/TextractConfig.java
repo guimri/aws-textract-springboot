@@ -5,8 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.textract.TextractClient;
 
-//Responsibility: create AWS client (connect to Textract)
-
 @Configuration
 public class TextractConfig {
 

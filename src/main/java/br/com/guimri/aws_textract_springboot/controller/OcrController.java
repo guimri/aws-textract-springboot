@@ -1,6 +1,5 @@
 package br.com.guimri.aws_textract_springboot.controller;
 
-
 import br.com.guimri.aws_textract_springboot.dto.OcrResponse;
 import br.com.guimri.aws_textract_springboot.service.TextractService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +30,4 @@ public class OcrController {
         return textractService.extractText(file);
     }
 }
-
-
 

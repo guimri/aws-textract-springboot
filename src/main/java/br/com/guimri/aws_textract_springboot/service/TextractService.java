@@ -10,9 +10,6 @@ import software.amazon.awssdk.services.textract.model.*;
 import java.io.IOException;
 import java.util.List;
 
-
-//Responsibility: execute OCR
-
 @Service
 public class TextractService {
 
