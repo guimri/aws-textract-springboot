@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/guimri/aws-textract-springboot/actions/workflows/ci.yml/badge.svg)](https://github.com/guimri/aws-textract-springboot/actions/workflows/ci.yml)
 
-API REST em Spring Boot que recebe a imagem de um documento (nota fiscal, recibo, formulário) e devolve o texto
+API REST em Spring Boot que recebe a imagem ou o PDF de um documento (nota fiscal, recibo, formulário) e devolve o texto
 extraído pelo [Amazon Textract](https://aws.amazon.com/textract/), linha por linha.
 
 Projeto do bootcamp Nublify × DIO.
@@ -17,14 +17,12 @@ Projeto do bootcamp Nublify × DIO.
 curl -F "file=@images/notafiscal.jpg" http://localhost:8080/api/v1/ocr/process-image
 ```
 
-Formato da resposta (exemplo com as três primeiras linhas):
+Formato da resposta (valores ilustrativos):
 
 ```json
 {
-  "fullText": "GROCERY
-00 THREE BEAN BLND 0.49 S
-Regular Price 1.49",
-  "lines": ["GROCERY", "00 THREE BEAN BLND 0.49 S", "Regular Price 1.49"],
+  "fullText": "GROCERY\nREFRIG/FROZEN\nPRODUCE",
+  "lines": ["GROCERY", "REFRIG/FROZEN", "PRODUCE"],
   "lineCount": 3
 }
 ```
@@ -33,6 +31,7 @@ Regular Price 1.49",
 
 O arquivo é conferido **antes** de chamar a AWS: o formato é identificado pela assinatura dos primeiros bytes
 (não pela extensão nem pelo `Content-Type`), então um arquivo inválido não gera custo no Textract.
+A API usa a chamada síncrona `DetectDocumentText`, que lê PDF e TIFF de uma página só.
 
 | Situação | Status |
 |---|---|
